@@ -11,6 +11,43 @@
 
     <!-- Actions -->
     <div class="flex items-center gap-3 app-no-drag">
+      <!-- App Update Pill (available / downloading / ready) -->
+      <button
+        v-if="appUpdate?.status === 'available'"
+        @click="$emit('download-app-update')"
+        class="flex items-center gap-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 px-3 py-1.5 rounded-xl text-xs font-semibold transition shadow-sm active:scale-95"
+        :title="$t('app_update.available_title', { version: appUpdate.latestVersion })"
+      >
+        <Download class="w-3.5 h-3.5" />
+        <span>{{ $t('app_update.header_available', { version: appUpdate.latestVersion }) }}</span>
+      </button>
+
+      <div
+        v-else-if="appUpdate?.status === 'downloading'"
+        class="flex items-center gap-2.5 bg-sky-500/10 border border-sky-500/25 px-3 py-1.5 rounded-xl text-xs shadow-sm"
+      >
+        <Download class="w-3.5 h-3.5 text-sky-500 animate-bounce" />
+        <span class="text-slate-800 dark:text-slate-200 font-medium">
+          {{ $t('app_update.header_downloading', { percent: appUpdate.progress?.percent || 0 }) }}
+        </span>
+        <div class="w-16 h-1.5 bg-sky-200 dark:bg-sky-950 rounded-full overflow-hidden">
+          <div
+            class="h-full bg-sky-500 rounded-full transition-all duration-300"
+            :style="{ width: `${appUpdate.progress?.percent || 0}%` }"
+          ></div>
+        </div>
+      </div>
+
+      <button
+        v-else-if="appUpdate?.status === 'downloaded'"
+        @click="$emit('install-app-update')"
+        class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition shadow-sm active:scale-95"
+        :title="$t('app_update.downloaded_desc')"
+      >
+        <Sparkles class="w-3.5 h-3.5" />
+        <span>{{ $t('app_update.header_ready', { version: appUpdate.latestVersion }) }}</span>
+      </button>
+
       <!-- Download / Install Progress Banner if active -->
       <div 
         v-if="downloading" 
@@ -55,15 +92,16 @@
 </template>
 
 <script setup>
-import { RotateCw, Sun, Moon } from 'lucide-vue-next';
+import { RotateCw, Sun, Moon, Download, Sparkles } from 'lucide-vue-next';
 
 defineProps({
   title: String,
   subtitle: String,
   isRefreshing: Boolean,
   downloading: Object,
+  appUpdate: Object,
   isDarkMode: { type: Boolean, default: true }
 });
 
-defineEmits(['refresh', 'toggle-theme']);
+defineEmits(['refresh', 'toggle-theme', 'download-app-update', 'install-app-update']);
 </script>

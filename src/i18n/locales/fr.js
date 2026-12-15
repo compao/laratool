@@ -1180,5 +1180,29 @@ export default {
     hide_details: 'Masquer les détails',
     dismiss: 'Fermer la notification',
     confirm_clear_logs: 'Confirmer le vidage ?'
+  },
+
+  app_update: {
+    title: 'Mise à jour de LaraTool',
+    desc: 'Vérifiez, téléchargez et installez automatiquement les nouvelles versions depuis GitHub Releases.',
+    check_btn: 'Vérifier les mises à jour',
+    checking: 'Vérification en cours...',
+    up_to_date: 'Vous utilisez la dernière version de LaraTool.',
+    available_title: 'Nouvelle version v{version} disponible',
+    download_btn: 'Télécharger v{version}',
+    downloading: 'Téléchargement de LaraTool v{version}...',
+    downloaded_title: 'Mise à jour v{version} prête à être installée',
+    downloaded_desc: 'Redémarrez LaraTool pour arrêter proprement vos services et lancer l\'installation.',
+    install_btn: 'Redémarrer et installer',
+    header_available: 'Mise à jour v{version}',
+    header_downloading: 'Mise à jour {percent}%',
+    header_ready: 'Installer v{version}',
+    release_notes: 'Notes de version',
+    view_github: 'Voir sur GitHub',
+    dev_mode_hint: 'Mode développement : le téléchargement ouvrira la page GitHub Release.',
+    toast_available: 'Nouvelle version LaraTool v{version} disponible !',
+    toast_up_to_date: 'LaraTool est déjà à jour (v{version}).',
+    toast_downloaded: 'LaraTool v{version} téléchargé ! Cliquez sur "Redémarrer et installer".',
+    toast_error: 'Erreur de mise à jour : {error}'
   }
 };

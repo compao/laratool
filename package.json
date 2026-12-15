@@ -1,6 +1,6 @@
 {
   "name": "laratool",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Desktop PHP, Node and Laravel environment manager like Herd for Windows",
   "main": "electron/main.js",
   "scripts": {
@@ -23,6 +23,7 @@
   "license": "MIT",
   "dependencies": {
     "adm-zip": "^0.5.16",
+    "electron-updater": "^6.8.11",
     "lucide-vue-next": "^0.475.0",
     "node-fetch": "^2.7.0",
     "vue": "^3.5.13"
@@ -41,6 +42,14 @@
   "build": {
     "appId": "com.laratool.app",
     "productName": "LaraTool",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "compao",
+        "repo": "laratool",
+        "releaseType": "release"
+      }
+    ],
     "directories": {
       "output": "release",
       "buildResources": "build"

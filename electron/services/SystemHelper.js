@@ -450,10 +450,6 @@ class SystemHelper {
                     fs.unlinkSync(destPath);
                   }
                   fs.renameSync(tempPath, destPath);
-                  const lowerDest = destPath.toLowerCase();
-                  if (lowerDest.endsWith('.exe') || lowerDest.endsWith('.dll')) {
-                    return this.signBinaries(destPath).finally(() => resolve());
-                  }
                   resolve();
                 } catch (e) {
                   cleanupTemp();
@@ -489,7 +485,7 @@ class SystemHelper {
           try {
             const zip = new AdmZip(zipPath);
             zip.extractAllTo(targetDir, true);
-            this.signBinaries(targetDir).finally(() => resolve(true));
+            resolve(true);
           } catch (admErr) {
             reject(admErr);
           }
@@ -498,9 +494,7 @@ class SystemHelper {
         if (process.platform === 'win32') {
           const { execFile } = require('child_process');
           execFile('tar.exe', ['-xf', zipPath, '-C', targetDir], { windowsHide: true }, (err) => {
-            if (!err) {
-              return this.signBinaries(targetDir).finally(() => resolve(true));
-            }
+            if (!err) return resolve(true);
             fallbackAdmZip();
           });
           return;

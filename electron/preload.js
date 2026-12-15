@@ -168,6 +168,20 @@ contextBridge.exposeInMainWorld('laratool', {
     return () => ipcRenderer.removeListener('app:error', listener);
   },
 
+  // App Auto-Updater (GitHub Releases via electron-updater)
+  updater: {
+    getState: () => ipcRenderer.invoke('updater:getState'),
+    check: () => ipcRenderer.invoke('updater:check'),
+    download: () => ipcRenderer.invoke('updater:download'),
+    install: () => ipcRenderer.invoke('updater:install'),
+    openRelease: () => ipcRenderer.invoke('updater:openRelease'),
+    onStatusChanged: (callback) => {
+      const listener = (event, data) => callback(data);
+      ipcRenderer.on('updater:status', listener);
+      return () => ipcRenderer.removeListener('updater:status', listener);
+    }
+  },
+
   // Window & UI APIs
   window: {
     setTheme: (isDark) => ipcRenderer.invoke('window:setTheme', isDark)

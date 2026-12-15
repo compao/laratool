@@ -1180,5 +1180,29 @@ export default {
     hide_details: 'Hide details',
     dismiss: 'Dismiss notification',
     confirm_clear_logs: 'Confirm clear?'
+  },
+
+  app_update: {
+    title: 'LaraTool Updates',
+    desc: 'Check, download, and install new releases automatically from GitHub Releases.',
+    check_btn: 'Check for updates',
+    checking: 'Checking for updates...',
+    up_to_date: 'You are running the latest version of LaraTool.',
+    available_title: 'New version v{version} available',
+    download_btn: 'Download v{version}',
+    downloading: 'Downloading LaraTool v{version}...',
+    downloaded_title: 'Update v{version} ready to install',
+    downloaded_desc: 'Restart LaraTool to cleanly stop your running services and install the update.',
+    install_btn: 'Restart & Install',
+    header_available: 'Update v{version}',
+    header_downloading: 'Updating {percent}%',
+    header_ready: 'Install v{version}',
+    release_notes: 'Release notes',
+    view_github: 'View on GitHub',
+    dev_mode_hint: 'Development mode: downloading will open the GitHub Release page.',
+    toast_available: 'New LaraTool v{version} is available!',
+    toast_up_to_date: 'LaraTool is up to date (v{version}).',
+    toast_downloaded: 'LaraTool v{version} downloaded! Click "Restart & Install".',
+    toast_error: 'Update error: {error}'
   }
 };

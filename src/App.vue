@@ -22,9 +22,12 @@
         :subtitle="currentTabTitle.subtitle"
         :is-refreshing="isRefreshing"
         :downloading="currentDownload"
+        :app-update="appUpdate"
         :is-dark-mode="isDarkMode"
         @refresh="refreshAll"
         @toggle-theme="toggleTheme"
+        @download-app-update="onDownloadAppUpdate"
+        @install-app-update="onInstallAppUpdate"
       />
 
       <main class="flex-1 overflow-y-auto flex flex-col">
@@ -201,6 +204,7 @@
           :projects="projects"
           :is-refreshing="isRefreshing"
           :is-dark-mode="isDarkMode"
+          :app-update="appUpdate"
           @add-parked="onAddParkedPath"
           @remove-parked="onRemoveParkedPath"
           @update-config="onUpdateConfig"
@@ -212,6 +216,10 @@
           @toggle-theme="toggleTheme"
           @rescan="refreshAll"
           @show-toast="showToast"
+          @check-app-update="onCheckAppUpdate"
+          @download-app-update="onDownloadAppUpdate"
+          @install-app-update="onInstallAppUpdate"
+          @open-app-release="onOpenAppRelease"
         />
       </main>
 
@@ -280,7 +288,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { ShieldAlert } from 'lucide-vue-next';
 import Sidebar from './components/Sidebar.vue';
 import Header from './components/Header.vue';
@@ -461,6 +469,14 @@ const api = window.laratool || {
     toggle: async (enabled) => ({ enabled, hasMkcert: true, caInstalled: true, wildcardReady: true }),
     installCa: async () => ({ success: true })
   },
+  updater: {
+    getState: async () => ({ status: 'idle', currentVersion: '1.0.1', progress: { percent: 0 } }),
+    check: async () => ({ status: 'not-available', currentVersion: '1.0.1' }),
+    download: async () => ({ status: 'idle' }),
+    install: async () => ({ success: false }),
+    openRelease: async () => {},
+    onStatusChanged: () => () => {}
+  },
   window: {
     setTheme: () => {}
   },
@@ -509,6 +525,16 @@ const nginxRunning = ref(false);
 const nginxLogs = ref([]);
 const config = ref({});
 const sslStatus = ref({ enabled: false, caInstalled: false, wildcardReady: false, httpsPort: 443 });
+const appUpdate = ref({
+  status: 'idle',
+  currentVersion: '1.0.1',
+  latestVersion: null,
+  releaseNotes: null,
+  progress: { percent: 0, transferred: 0, total: 0, bytesPerSecond: 0 },
+  error: null,
+  isPackaged: true
+});
+let removeUpdaterListener = null;
 
 const isSslActive = computed(() => {
   return !!(sslStatus.value?.enabled && sslStatus.value?.wildcardReady);
@@ -1170,6 +1196,52 @@ async function onUpdateConfig(newCfg) {
   }
 }
 
+// App Auto-Update Actions
+async function onCheckAppUpdate() {
+  if (!api.updater?.check) return;
+  try {
+    const state = await api.updater.check();
+    if (state) appUpdate.value = state;
+    if (state?.status === 'available') {
+      showToast(t('app_update.toast_available', { version: state.latestVersion }), 'info');
+    } else if (state?.status === 'not-available') {
+      showToast(t('app_update.toast_up_to_date', { version: state.currentVersion }), 'success');
+    } else if (state?.status === 'error' && state.error) {
+      showToast(t('app_update.toast_error', { error: state.error }), 'error');
+    }
+  } catch (err) {
+    showToast(t('app_update.toast_error', { error: err.message }), 'error');
+  }
+}
+
+async function onDownloadAppUpdate() {
+  if (!api.updater?.download) return;
+  try {
+    const state = await api.updater.download();
+    if (state) appUpdate.value = state;
+  } catch (err) {
+    showToast(t('app_update.toast_error', { error: err.message }), 'error');
+  }
+}
+
+async function onInstallAppUpdate() {
+  if (!api.updater?.install) return;
+  try {
+    const res = await api.updater.install();
+    if (res && res.success === false && res.error) {
+      showToast(t('app_update.toast_error', { error: res.error }), 'error');
+    }
+  } catch (err) {
+    showToast(t('app_update.toast_error', { error: err.message }), 'error');
+  }
+}
+
+function onOpenAppRelease() {
+  if (api.updater?.openRelease) {
+    api.updater.openRelease();
+  }
+}
+
 onMounted(() => {
   const savedTheme = localStorage.getItem('laratool_theme');
   if (savedTheme === 'light') {
@@ -1215,5 +1287,26 @@ onMounted(() => {
       notifyError(errData, t('errors.unexpected_title'));
     });
   }
+
+  if (api.updater?.getState) {
+    api.updater.getState().then((state) => {
+      if (state) appUpdate.value = state;
+    }).catch(() => {});
+  }
+
+  if (api.updater?.onStatusChanged) {
+    removeUpdaterListener = api.updater.onStatusChanged((state) => {
+      if (!state) return;
+      const prevStatus = appUpdate.value?.status;
+      appUpdate.value = state;
+      if (state.status === 'downloaded' && prevStatus !== 'downloaded') {
+        showToast(t('app_update.toast_downloaded', { version: state.latestVersion }), 'success');
+      }
+    });
+  }
+});
+
+onUnmounted(() => {
+  if (removeUpdaterListener) removeUpdaterListener();
 });
 </script>

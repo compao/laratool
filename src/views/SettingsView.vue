@@ -578,6 +578,127 @@
         </div>
       </div>
 
+      <!-- App Updates Card -->
+      <div class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <Download class="w-4 h-4 text-rose-500" />
+              <span>{{ $t('app_update.title') }}</span>
+            </h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              {{ $t('app_update.desc') }}
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <button
+              @click="$emit('check-app-update')"
+              :disabled="appUpdate?.status === 'checking' || appUpdate?.status === 'downloading'"
+              class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium border border-slate-200 dark:border-slate-700 transition disabled:opacity-50"
+            >
+              <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': appUpdate?.status === 'checking' }" />
+              <span>{{ appUpdate?.status === 'checking' ? $t('app_update.checking') : $t('app_update.check_btn') }}</span>
+            </button>
+
+            <button
+              v-if="appUpdate?.status === 'available'"
+              @click="$emit('download-app-update')"
+              class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold shadow transition"
+            >
+              <Download class="w-3.5 h-3.5" />
+              <span>{{ $t('app_update.download_btn', { version: appUpdate.latestVersion }) }}</span>
+            </button>
+
+            <button
+              v-else-if="appUpdate?.status === 'downloaded'"
+              @click="$emit('install-app-update')"
+              class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow transition"
+            >
+              <Sparkles class="w-3.5 h-3.5" />
+              <span>{{ $t('app_update.install_btn') }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Download Progress Bar -->
+        <div
+          v-if="appUpdate?.status === 'downloading'"
+          class="p-4 rounded-xl bg-sky-500/10 border border-sky-500/20 space-y-2"
+        >
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-sky-700 dark:text-sky-300">
+              {{ $t('app_update.downloading', { version: appUpdate.latestVersion || '' }) }}
+            </span>
+            <span class="font-mono font-bold text-sky-700 dark:text-sky-300">
+              {{ appUpdate.progress?.percent || 0 }}%
+            </span>
+          </div>
+          <div class="w-full h-2 bg-sky-200/80 dark:bg-sky-950 rounded-full overflow-hidden">
+            <div
+              class="h-full bg-sky-500 rounded-full transition-all duration-300"
+              :style="{ width: `${appUpdate.progress?.percent || 0}%` }"
+            ></div>
+          </div>
+          <div v-if="appUpdate.progress?.total > 0" class="flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
+            <span>{{ formatBytes(appUpdate.progress.transferred) }} / {{ formatBytes(appUpdate.progress.total) }}</span>
+            <span v-if="appUpdate.progress.bytesPerSecond > 0">{{ formatBytes(appUpdate.progress.bytesPerSecond) }}/s</span>
+          </div>
+        </div>
+
+        <!-- Available / Ready / Up-to-date / Error Status -->
+        <div
+          v-else-if="appUpdate?.status === 'available'"
+          class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 space-y-2 text-xs"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-emerald-700 dark:text-emerald-300">
+              {{ $t('app_update.available_title', { version: appUpdate.latestVersion }) }}
+            </span>
+            <button
+              @click="$emit('open-app-release')"
+              class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 hover:underline"
+            >
+              <span>{{ $t('app_update.view_github') }}</span>
+              <ExternalLink class="w-3 h-3" />
+            </button>
+          </div>
+          <p v-if="appUpdate.releaseNotes" class="text-[11px] text-slate-600 dark:text-slate-300 whitespace-pre-line max-h-32 overflow-y-auto">
+            {{ appUpdate.releaseNotes }}
+          </p>
+          <p v-if="appUpdate.isPackaged === false" class="text-[11px] text-amber-600 dark:text-amber-400">
+            {{ $t('app_update.dev_mode_hint') }}
+          </p>
+        </div>
+
+        <div
+          v-else-if="appUpdate?.status === 'downloaded'"
+          class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-1 text-xs"
+        >
+          <div class="font-bold text-emerald-700 dark:text-emerald-300">
+            {{ $t('app_update.downloaded_title', { version: appUpdate.latestVersion }) }}
+          </div>
+          <p class="text-[11px] text-slate-600 dark:text-slate-300">
+            {{ $t('app_update.downloaded_desc') }}
+          </p>
+        </div>
+
+        <div
+          v-else-if="appUpdate?.status === 'not-available'"
+          class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-2"
+        >
+          <Check class="w-4 h-4" />
+          <span>{{ $t('app_update.up_to_date') }}</span>
+        </div>
+
+        <div
+          v-else-if="appUpdate?.status === 'error'"
+          class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-600 dark:text-rose-400"
+        >
+          {{ appUpdate.error }}
+        </div>
+      </div>
+
       <!-- System Diagnostic Info -->
       <div class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
         <div>
@@ -591,7 +712,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
             <div class="text-slate-500 dark:text-slate-400 text-[11px]">{{ $t('settings.maintenance.version') }}</div>
-            <div class="font-bold text-slate-900 dark:text-white mt-0.5">LaraTool v1.0.0</div>
+            <div class="font-bold text-slate-900 dark:text-white mt-0.5">LaraTool v{{ appUpdate?.currentVersion || '1.0.1' }}</div>
           </div>
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
             <div class="text-slate-500 dark:text-slate-400 text-[11px]">{{ $t('settings.maintenance.platform') }}</div>
@@ -632,7 +753,10 @@ import {
   Server,
   Copy,
   Check,
-  Languages
+  Languages,
+  Download,
+  Sparkles,
+  ExternalLink
 } from 'lucide-vue-next';
 import { useI18n } from '../i18n';
 
@@ -645,7 +769,8 @@ const props = defineProps({
   availableNode: { type: Array, default: () => [] },
   projects: { type: Array, default: () => [] },
   isRefreshing: { type: Boolean, default: false },
-  isDarkMode: { type: Boolean, default: true }
+  isDarkMode: { type: Boolean, default: true },
+  appUpdate: { type: Object, default: () => ({ status: 'idle', currentVersion: '1.0.1' }) }
 });
 
 const emit = defineEmits([
@@ -659,7 +784,11 @@ const emit = defineEmits([
   'open-explorer',
   'toggle-theme',
   'rescan',
-  'show-toast'
+  'show-toast',
+  'check-app-update',
+  'download-app-update',
+  'install-app-update',
+  'open-app-release'
 ]);
 
 const activeSettingTab = ref('projects');
@@ -723,6 +852,13 @@ function copyText(str) {
   setTimeout(() => {
     copiedText.value = null;
   }, 2000);
+}
+
+function formatBytes(bytes) {
+  if (!bytes || bytes <= 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  const idx = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  return `${(bytes / Math.pow(1024, idx)).toFixed(idx === 0 ? 0 : 1)} ${units[idx]}`;
 }
 
 watch(activeSettingTab, (newTab) => {

@@ -13,6 +13,7 @@ const certificateManager = require('./services/CertificateManager');
 const tunnelManager = require('./services/TunnelManager');
 const projectCreator = require('./services/ProjectCreator');
 const preinstalledTools = require('./services/PreinstalledTools');
+const updateManager = require('./services/UpdateManager');
 
 let mainWindow = null;
 let splashWindow = null;
@@ -511,6 +512,19 @@ function setupIpcHandlers() {
     mainWindow?.webContents.send('download:progress', data);
   });
 
+  // App Auto-Updater (GitHub Releases via electron-updater)
+  ipcMain.handle('updater:getState', () => updateManager.getState());
+  ipcMain.handle('updater:check', () => updateManager.checkForUpdates());
+  ipcMain.handle('updater:download', () => updateManager.downloadUpdate());
+  ipcMain.handle('updater:install', () => updateManager.quitAndInstall());
+  ipcMain.handle('updater:openRelease', () => updateManager.openReleasePage());
+
+  updateManager.on('status', (state) => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('updater:status', state);
+    }
+  });
+
   // Window UI Theme
   ipcMain.handle('window:setTheme', (event, isDark) => {
     if (mainWindow && !mainWindow.isDestroyed()) {
@@ -608,8 +622,28 @@ if (gotTheLock) {
     });
 
     setupIpcHandlers();
+
+    updateManager.init({
+      onBeforeInstall: async () => {
+        app.isQuitting = true;
+        try {
+          if (tunnelManager) tunnelManager.stopAll();
+          if (supervisor) await supervisor.stopAll();
+        } catch (err) {
+          console.error('Error stopping services before update install:', err);
+        } finally {
+          isCleanupFinished = true;
+        }
+      }
+    });
+
     createWindow();
     createTray();
+
+    // Check for app updates silently shortly after startup
+    setTimeout(() => {
+      updateManager.checkForUpdates().catch(() => {});
+    }, 8000);
 
     // Initial setup shims
     await phpManager.ensureShims().catch(() => {});
