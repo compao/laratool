@@ -73,8 +73,8 @@
 ### 1.1 Technology Stack Overview
 LaraTool is an Electron-based desktop application targeted exclusively at the Microsoft Windows operating system (Windows 10 and Windows 11, x64). It provides a self-contained local web development environment emulating features found in tools such as Laravel Herd and Laragon.
 
-- **Desktop Shell & Native Layer**: Electron 34.5.8, Node.js v20+ runtime, Win32 process APIs (`child_process.spawn`, `child_process.exec`, `taskkill.exe`, `net.Socket`, `cscript.exe`, `powershell.exe`).
-- **Web Frontend**: Vue 3 (Composition API), Vite 5, Tailwind CSS 3, Lucide Vue Next icon system, custom tabbed single-page navigation without router/store dependencies.
+- **Desktop Shell & Native Layer**: Electron `^34.2.0`, Node.js v20+ runtime, Win32 process APIs (`child_process.spawn`, `child_process.exec`, `taskkill.exe`, `net.Socket`, `cscript.exe`, `powershell.exe`).
+- **Web Frontend**: Vue 3 (Composition API), Vite 6, Tailwind CSS 3, Lucide Vue Next icon system, custom tabbed single-page navigation without router/store dependencies.
 - **Web Server & FastCGI Engine**: Nginx 1.26.2 for Windows, multi-version PHP FastCGI workers (`php-cgi.exe` for PHP 8.0, 8.1, 8.2, 8.3, 8.4, and 8.5) communicating over local TCP loopback sockets (`127.0.0.1:9180` to `9185`).
 - **Auxiliary Managed Daemons**: MariaDB 11.4 / 10.11, PostgreSQL 17 / 16 / 15, Redis 5.0.14, MongoDB 8 / 7, CouchDB 3.3, Memcached 1.6.29, Meilisearch 1.12, Typesense 27.1, SeaweedFS / MinIO S3 4.47, Mailpit 1.22, Soketi, Adminer 4.8.1, DbGate 5.5, Cloudflare Tunnel (`cloudflared`), and Ngrok.
 - **Local PKI & DNS Management**: `mkcert` v1.4.4 for Windows root CA and wildcard certificate generation, Windows `hosts` file modification (`C:\Windows\System32\drivers\etc\hosts`).
