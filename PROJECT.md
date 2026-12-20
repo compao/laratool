@@ -16,8 +16,8 @@
 
 | Layer | Technologies |
 |:---|:---|
-| **Desktop Shell** | Electron 34.5.8, Node.js v20+ runtime, Win32 Process APIs (`child_process.spawn`, `child_process.exec`, `taskkill.exe`, `net.Socket`) |
-| **Frontend Framework** | Vue 3 (Composition API), Vite 5, Tailwind CSS 3, Lucide Vue Next icons |
+| **Desktop Shell** | Electron `^34.2.0`, Node.js v20+ runtime, Win32 Process APIs (`child_process.spawn`, `child_process.exec`, `taskkill.exe`, `net.Socket`) |
+| **Frontend Framework** | Vue 3 (`^3.5.13`, Composition API), Vite `^6.1.0`, Tailwind CSS 3, Lucide Vue Next icons |
 | **Internationalization** | Vue I18n 9 (Locales: `fr.js` and `en.js` with 850 synchronized keys) |
 | **Web Server** | Nginx 1.26.2 for Windows (HTTP on port 80, HTTPS on port 443) |
 | **FastCGI Engine** | Multi-version PHP FastCGI (`php-cgi.exe` on `127.0.0.1:9180` - `9185`) |
@@ -170,4 +170,4 @@ A complete, exhaustive technical architecture and code audit was conducted on La
 5. **UI / UX & Frontend Coherence (R5)**: Hardcoded French strings in log viewer and toasts, blank screen error black holes, dead settings toggles, and remote QR code privacy leaks.
 
 For complete root cause analyses, exact file/line references, and copy-paste ready code remediations, refer to:  
-👉 **`c:\Users\abdou\OneDrive\Documents\Projects\LaraTool\AUDIT_REPORT.md`**
+👉 [`AUDIT_REPORT.md`](AUDIT_REPORT.md)
